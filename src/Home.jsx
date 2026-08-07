@@ -13,7 +13,7 @@ export default function Home(props) {
     setPage("");
     let query = props.search ? props.search : props.q || "latest";
     let url = `https://newsdata.io/api/1/news?apikey=${API_KEY}&q=${query}&language=${props.language || "en"}`;
-
+    
     try {
       let response = await fetch(url);
       let data = await response.json();
