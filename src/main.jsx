@@ -5,7 +5,7 @@ import "./index.css";
 import App from "./App.jsx";
 
 // ADD THIS LINE:
-import "bootstrap/dist/css/bootstrap.min.css";
+
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
