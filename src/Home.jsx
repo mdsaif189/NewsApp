@@ -10,8 +10,10 @@ export default function Home(props) {
   // Fetch initial articles when category/search/language changes
   async function getAPIData() {
     setPage(1); // Reset page to 1 for new queries
+    let targetUrl = `https://newsapi.org/v2/everything?q=${props.search ? props.search : props.q}&pageSize=12&page=1&sortBy=publishedAt&language=${props.language}&apiKey=36014cd960f243a48470dea434a8f6c4`;
+
     let response = await fetch(
-      `https://newsapi.org/v2/everything?q=${props.search ? props.search : props.q}&pageSize=12&page=1&sortBy=publishedAt&language=${props.language}&apiKey=36014cd960f243a48470dea434a8f6c4`,
+      `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`,
     );
     response = await response.json();
 
@@ -24,8 +26,10 @@ export default function Home(props) {
   // Fetch next set of articles when scrolling down
   async function fetchData() {
     let nextPage = page + 1;
+    let targetUrl = `https://newsapi.org/v2/everything?q=${props.search ? props.search : props.q}&pageSize=12&page=${nextPage}&sortBy=publishedAt&language=${props.language}&apiKey=36014cd960f243a48470dea434a8f6c4`;
+
     let response = await fetch(
-      `https://newsapi.org/v2/everything?q=${props.search ? props.search : props.q}&pageSize=12&page=${nextPage}&sortBy=publishedAt&language=${props.language}&apiKey=36014cd960f243a48470dea434a8f6c4`,
+      `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`,
     );
     response = await response.json();
 
