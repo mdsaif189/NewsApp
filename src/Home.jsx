@@ -7,38 +7,42 @@ export default function Home(props) {
   let [totalResults, setTotalResults] = useState(0);
   let [page, setPage] = useState(1);
 
-  // Fetch initial articles when category/search/language changes
+  // GNews API Free Tier Integration (No CORS/Vercel blocks)
+  const API_KEY = "YOUR_GNEWS_API_KEY"; // Replace with your GNews API key
+
   async function getAPIData() {
-    setPage(1); // Reset page to 1 for new queries
-    let targetUrl = `https://newsapi.org/v2/everything?q=${props.search ? props.search : props.q}&pageSize=12&page=1&sortBy=publishedAt&language=${props.language}&apiKey=36014cd960f243a48470dea434a8f6c4`;
+    setPage(1);
+    let query = props.search ? props.search : props.q;
+    let url = `https://gnews.io/api/v4/search?q=${query}&lang=${props.language || "en"}&max=12&page=1&apikey=${API_KEY}`;
 
-    let response = await fetch(
-      `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`,
-    );
-    response = await response.json();
+    try {
+      let response = await fetch(url);
+      let data = await response.json();
 
-    if (response.articles) {
-      setArticles(response.articles.filter((x) => x.title !== "[Removed]"));
-      setTotalResults(response.totalResults);
+      if (data.articles) {
+        setArticles(data.articles);
+        setTotalResults(data.totalArticles || 50);
+      }
+    } catch (error) {
+      console.error("Error fetching news:", error);
     }
   }
 
-  // Fetch next set of articles when scrolling down
   async function fetchData() {
     let nextPage = page + 1;
-    let targetUrl = `https://newsapi.org/v2/everything?q=${props.search ? props.search : props.q}&pageSize=12&page=${nextPage}&sortBy=publishedAt&language=${props.language}&apiKey=36014cd960f243a48470dea434a8f6c4`;
+    let query = props.search ? props.search : props.q;
+    let url = `https://gnews.io/api/v4/search?q=${query}&lang=${props.language || "en"}&max=12&page=${nextPage}&apikey=${API_KEY}`;
 
-    let response = await fetch(
-      `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`,
-    );
-    response = await response.json();
+    try {
+      let response = await fetch(url);
+      let data = await response.json();
 
-    if (response.articles) {
-      setArticles((prevArticles) => [
-        ...prevArticles,
-        ...response.articles.filter((x) => x.title !== "[Removed]"),
-      ]);
-      setPage(nextPage);
+      if (data.articles) {
+        setArticles((prevArticles) => [...prevArticles, ...data.articles]);
+        setPage(nextPage);
+      }
+    } catch (error) {
+      console.error("Error fetching more news:", error);
     }
   }
 
@@ -63,17 +67,16 @@ export default function Home(props) {
           </div>
         }
       >
-        {/* Exactly 5 cards per row on extra-large screens */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
           {articles.map((item, index) => {
             return (
               <NewsItem
                 key={index}
-                source={item.source.name}
+                source={item.source?.name}
                 title={item.title}
                 description={item.description}
                 url={item.url}
-                pic={item.urlToImage}
+                pic={item.image}
                 date={item.publishedAt}
               />
             );
